@@ -1,0 +1,15 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: a_day_in_time_db
+    environment:
+      POSTGRES_USER: adayintime
+      POSTGRES_PASSWORD: adayintime_dev_password
+      POSTGRES_DB: adayintime
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+
+volumes:
+  pgdata:
