@@ -85,6 +85,28 @@ class FamousBirthdayCache(Base):
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
 
 
+class MusicChartCache(Base):
+    __tablename__ = "music_chart_caches"
+    __table_args__ = (UniqueConstraint("year", "month", name="uq_music_year_month"),)
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, index=True)
+    year: Mapped[int] = mapped_column(Integer, index=True)
+    month: Mapped[int] = mapped_column(Integer, index=True)
+    payload_json: Mapped[dict] = mapped_column(JSON, default=dict)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+
+
+class EconomicsCache(Base):
+    __tablename__ = "economics_caches"
+    __table_args__ = (UniqueConstraint("country_code", "birth_year", name="uq_econ_cc_year"),)
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, index=True)
+    country_code: Mapped[str] = mapped_column(String(16), index=True)
+    birth_year: Mapped[int] = mapped_column(Integer, index=True)
+    payload_json: Mapped[dict] = mapped_column(JSON, default=dict)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+
+
 class TimeCapsule(Base):
     __tablename__ = "time_capsules"
 

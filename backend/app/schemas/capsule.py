@@ -55,6 +55,7 @@ class LocationInfo(BaseModel):
 
 class WeatherInfo(BaseModel):
     available: bool
+    observation_type: Literal["reanalysis", "unavailable"] = "reanalysis"
     unavailable_reason: str | None = None
     temperature_mean_c: float | None = None
     temperature_max_c: float | None = None
@@ -93,6 +94,68 @@ class FamousBirthdayItem(BaseModel):
     source: SourceAttribution
 
 
+class MoonSnapshot(BaseModel):
+    phase_name: str
+    illumination_percent: float
+    lunar_age_days: float
+    phase_angle_deg: float
+    explanation: str
+    timestamp_utc: str
+
+
+class MoonComparisonInfo(BaseModel):
+    birth_moon: MoonSnapshot
+    current_moon: MoonSnapshot
+    reference_time_note: str
+    source: SourceAttribution
+
+
+class MusicTrackItem(BaseModel):
+    chart_position: int
+    title: str
+    artist: str
+    is_birth_month_hit: bool = False
+    artwork_url: str | None = None
+    apple_music_url: str | None = None
+    spotify_url: str | None = None
+    youtube_music_url: str | None = None
+    preview_url: str | None = None
+
+
+class MusicInfo(BaseModel):
+    available: bool
+    unavailable_reason: str | None = None
+    chart_name: str
+    chart_country: str
+    chart_period_label: str
+    tracks: list[MusicTrackItem] = Field(default_factory=list)
+    source: SourceAttribution
+
+
+class PriceComparisonItem(BaseModel):
+    id: str
+    name: str
+    unit: str
+    historical_price: float
+    current_price: float
+    percent_change: float
+
+
+class EconomicsInfo(BaseModel):
+    available: bool
+    unavailable_reason: str | None = None
+    country_name: str
+    country_code: str
+    birth_year: int
+    latest_year: int | None = None
+    currency: str
+    inflation_multiplier: float | None = None
+    percent_change: float | None = None
+    methodology_note: str | None = None
+    items: list[PriceComparisonItem] = Field(default_factory=list)
+    source: SourceAttribution
+
+
 class TimeCapsuleResponse(BaseModel):
     slug: str
     target_date: date
@@ -101,6 +164,9 @@ class TimeCapsuleResponse(BaseModel):
     cached: bool = False
     location: LocationInfo
     weather: WeatherInfo
+    moon: MoonComparisonInfo
+    music: MusicInfo
+    economics: EconomicsInfo
     exact_date_events: list[HistoricalEventItem]
     on_this_day_events: list[HistoricalEventItem]
     famous_birthdays: list[FamousBirthdayItem]

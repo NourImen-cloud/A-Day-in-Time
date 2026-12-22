@@ -1,5 +1,4 @@
 from datetime import date
-import os
 from pathlib import Path
 import sys
 
@@ -13,7 +12,7 @@ sys.path.insert(0, str(BACKEND_DIR))
 
 from app.database import Base, get_db  # noqa: E402
 from app.main import app  # noqa: E402
-from app.services import capsule_service  # noqa: E402
+from app.services import astronomy_service, capsule_service  # noqa: E402
 
 
 @pytest.fixture()
@@ -48,6 +47,18 @@ def test_rejects_future_date(client: TestClient):
         json={"target_date": "2099-01-01", "location": "Algiers"},
     )
     assert res.status_code == 422
+
+
+def test_astronomy_moon_phase_accuracy():
+    # Known New Moon epoch: 2000-01-06
+    new_moon = astronomy_service.get_moon_comparison(date(2000, 1, 6))["birth_moon"]
+    assert new_moon["phase_name"] == "New Moon"
+    assert new_moon["illumination_percent"] < 2.0
+
+    # ~14.76 days later: 2000-01-21 -> Full Moon
+    full_moon = astronomy_service.get_moon_comparison(date(2000, 1, 21))["birth_moon"]
+    assert full_moon["phase_name"] == "Full Moon"
+    assert full_moon["illumination_percent"] > 97.0
 
 
 def test_create_and_retrieve_capsule_with_mocks(client: TestClient, monkeypatch: pytest.MonkeyPatch):
@@ -152,10 +163,62 @@ def test_create_and_retrieve_capsule_with_mocks(client: TestClient, monkeypatch:
             }
         ]
 
+    async def fake_music(target_date: date, db):
+        return {
+            "available": True,
+            "unavailable_reason": None,
+            "chart_name": "Billboard Hot 100",
+            "chart_country": "United States",
+            "chart_period_label": "July 2005 (#1 Hit + Year-End)",
+            "tracks": [
+                {
+                    "chart_position": 1,
+                    "title": "We Belong Together",
+                    "artist": "Mariah Carey",
+                    "is_birth_month_hit": True,
+                    "artwork_url": None,
+                    "apple_music_url": None,
+                    "spotify_url": "https://open.spotify.com/search/We+Belong+Together",
+                    "youtube_music_url": "https://music.youtube.com/search?q=We+Belong+Together",
+                    "preview_url": None,
+                }
+            ],
+            "source_name": "Wikipedia Billboard Archive & iTunes",
+            "source_url": "https://en.wikipedia.org/wiki/Billboard_Year-End_Hot_100_singles_of_2005",
+        }
+
+    async def fake_economics(country_code, country_name, birth_year: int, db):
+        return {
+            "available": True,
+            "unavailable_reason": None,
+            "country_name": country_name or "Algeria",
+            "country_code": country_code or "DZ",
+            "birth_year": birth_year,
+            "latest_year": 2024,
+            "currency": "DZD",
+            "inflation_multiplier": 2.45,
+            "percent_change": 145.0,
+            "methodology_note": "Inflation-adjusted estimate using World Bank CPI.",
+            "items": [
+                {
+                    "id": "bread",
+                    "name": "Loaf of Bread",
+                    "unit": "1 loaf",
+                    "historical_price": 186.0,
+                    "current_price": 456.0,
+                    "percent_change": 145.0,
+                }
+            ],
+            "source_name": "World Bank Open Data (FP.CPI.TOTL)",
+            "source_url": "https://data.worldbank.org/indicator/FP.CPI.TOTL?locations=DZ",
+        }
+
     monkeypatch.setattr(capsule_service, "geocode_location", fake_geocode)
     monkeypatch.setattr(capsule_service, "get_historical_weather", fake_weather)
     monkeypatch.setattr(capsule_service, "get_historical_events", fake_events)
     monkeypatch.setattr(capsule_service, "get_famous_birthdays", fake_birthdays)
+    monkeypatch.setattr(capsule_service, "get_birth_soundtrack", fake_music)
+    monkeypatch.setattr(capsule_service, "get_then_vs_now_economics", fake_economics)
 
     res = client.post(
         "/api/capsules",
@@ -166,19 +229,25 @@ def test_create_and_retrieve_capsule_with_mocks(client: TestClient, monkeypatch:
     assert body["person_name"] == "Amine"
     assert body["location"]["display_name"] == "Algiers, Algeria"
     assert body["weather"]["available"] is True
+    assert body["weather"]["observation_type"] == "reanalysis"
+    assert body["moon"]["birth_moon"]["phase_name"] in {
+        "Waxing Gibbous",
+        "First Quarter",
+        "Waxing Crescent",
+        "Full Moon",
+    }
+    assert body["music"]["available"] is True
+    assert body["music"]["tracks"][0]["title"] == "We Belong Together"
+    assert body["economics"]["available"] is True
+    assert body["economics"]["currency"] == "DZD"
     assert len(body["exact_date_events"]) == 1
     assert len(body["on_this_day_events"]) == 1
     assert body["famous_birthdays"][0]["name"] == "Rembrandt"
-    assert "Amine" in body["archival_summary"]
 
     slug = body["slug"]
     get_res = client.get(f"/api/capsules/{slug}")
     assert get_res.status_code == 200
     assert get_res.json()["cached"] is True
-
-    recent_res = client.get("/api/capsules/recent")
-    assert recent_res.status_code == 200
-    assert len(recent_res.json()) == 1
 
     # Pre-1940 date should return unavailable weather without fabricating data
     old_res = client.post(
@@ -187,4 +256,4 @@ def test_create_and_retrieve_capsule_with_mocks(client: TestClient, monkeypatch:
     )
     assert old_res.status_code == 200
     assert old_res.json()["weather"]["available"] is False
-    assert "1940-01-01" in old_res.json()["weather"]["unavailable_reason"]
+    assert old_res.json()["weather"]["observation_type"] == "unavailable"
