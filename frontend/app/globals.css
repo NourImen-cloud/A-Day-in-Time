@@ -1,0 +1,136 @@
+@import "tailwindcss";
+
+:root {
+  --parchment: #f4e6dc;
+  --parchment-light: #faf2ec;
+  --parchment-deep: #d9b894;
+  --obsidian: #291a22;
+  --obsidian-card: #36232d;
+  --celestial: #21141b;
+  --crimson: #702f32;
+  --crimson-hover: #5a2427;
+  --dusty-rose: #c77d63;
+  --brass: #b28a52;
+  --brass-muted: rgba(178, 138, 82, 0.4);
+  --ink: #291a22;
+  --ink-muted: #66494b;
+  --rule: #d9b894;
+}
+
+@theme inline {
+  --color-background: var(--parchment);
+  --color-foreground: var(--ink);
+  --font-engraved: "Cinzel Decorative", Georgia, serif;
+  --font-display: "Cinzel Decorative", Georgia, serif;
+  --font-serif: "EB Garamond", Georgia, serif;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+}
+
+body {
+  background-color: var(--parchment);
+  background-image:
+    radial-gradient(rgba(41, 26, 34, 0.04) 1px, transparent 0),
+    linear-gradient(180deg, rgba(250, 242, 236, 0.55) 0%, rgba(217, 184, 148, 0.22) 100%);
+  background-size: 20px 20px, 100% 100%;
+  color: var(--ink);
+  font-family: "EB Garamond", Georgia, serif;
+}
+
+.font-engraved {
+  font-family: "Cinzel Decorative", Georgia, serif;
+}
+
+.font-display {
+  font-family: "Cinzel Decorative", Georgia, serif;
+}
+
+.font-mono-meta {
+  font-family: "JetBrains Mono", ui-monospace, monospace;
+}
+
+.almanac-frame {
+  position: relative;
+  background-color: var(--parchment-light);
+  border: 1px solid var(--parchment-deep);
+  box-shadow:
+    inset 0 0 0 3px var(--parchment-light),
+    inset 0 0 0 4px rgba(178, 138, 82, 0.38),
+    0 8px 24px -12px rgba(41, 26, 34, 0.16);
+}
+
+.victorian-damask {
+  background-color: var(--obsidian);
+  background-image:
+    radial-gradient(circle at 25px 25px, rgba(178, 138, 82, 0.045) 2px, transparent 0),
+    radial-gradient(circle at 0px 0px, rgba(199, 125, 99, 0.04) 2px, transparent 0);
+  background-size: 50px 50px;
+}
+
+.victorian-dropcap::first-letter {
+  font-family: "Cinzel Decorative", Georgia, serif;
+  float: left;
+  font-size: 2.75rem;
+  line-height: 0.85;
+  padding-top: 0.15rem;
+  padding-right: 0.5rem;
+  color: var(--crimson);
+  font-weight: 700;
+}
+
+.brass-cameo {
+  border: 2px solid var(--brass);
+  box-shadow: 0 0 0 1px var(--obsidian), 0 6px 16px rgba(41, 26, 34, 0.22);
+}
+
+.torn-edge-top {
+  clip-path: polygon(
+    0% 6px, 3% 1px, 7% 5px, 11% 0px, 15% 4px, 20% 1px, 24% 6px, 29% 2px,
+    33% 5px, 38% 0px, 43% 4px, 47% 1px, 52% 6px, 57% 2px, 61% 5px, 66% 0px,
+    71% 4px, 76% 1px, 80% 6px, 85% 2px, 90% 5px, 95% 1px, 100% 5px,
+    100% 100%, 0% 100%
+  );
+}
+
+.torn-edge-bottom {
+  clip-path: polygon(
+    0% 0%, 100% 0%, 100% calc(100% - 5px), 95% calc(100% - 1px), 90% calc(100% - 6px),
+    85% calc(100% - 2px), 80% calc(100% - 5px), 75% calc(100% - 0px), 70% calc(100% - 4px),
+    65% calc(100% - 1px), 60% calc(100% - 6px), 55% calc(100% - 2px), 50% calc(100% - 5px),
+    45% calc(100% - 0px), 40% calc(100% - 4px), 35% calc(100% - 1px), 30% calc(100% - 6px),
+    25% calc(100% - 2px), 20% calc(100% - 5px), 15% calc(100% - 0px), 10% calc(100% - 4px),
+    5% calc(100% - 1px), 0% calc(100% - 5px)
+  );
+}
+
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes clockSweep {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.animate-fade-up {
+  animation: fadeInUp 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.animate-clock-hand {
+  transform-origin: center;
+  animation: clockSweep 3.5s linear infinite;
+}
+
+.sepia-archival {
+  filter: sepia(0.22) contrast(1.03) brightness(0.97);
+}
